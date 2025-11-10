@@ -1,0 +1,192 @@
+:root{
+  --bg: #0b0b0c;
+  --text: #ffffff;
+  --muted: #c7c7cc;
+  --accent: #0A84FF;
+  --accent-2: #5AC8F9;
+  --control-bg: rgba(28,28,30,0.55);
+}
+
+/* 禁用所有元素的触摸高亮反馈 */
+*{box-sizing:border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation}
+html,body{height:100%}
+body{
+  margin:0;
+  background: radial-gradient(1200px 600px at 30% -20%, #121214 0%, #0d0d0f 40%, #09090b 100%);
+  color:var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+
+.page{min-height:100%; padding:24px; display:flex; flex-direction:column; align-items:center}
+.player-wrap{width:min(92vw, 1080px)}
+
+.ios-player{
+  position:relative;
+  width:100%;
+  aspect-ratio:16 / 9;
+  background:#000;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+.ios-player video{width:100%; height:100%; display:block; background:#000; object-fit: contain}
+
+/* 全屏下让播放器填满视口（同时支持 class 和 WebKit 前缀） */
+#ios-player:fullscreen, .ios-player:fullscreen {width:100vw; height:100vh; touch-action:none}
+#ios-player:-webkit-full-screen, .ios-player:-webkit-full-screen {width:100vw; height:100vh; touch-action:none}
+
+/* 在移动端无法锁定横屏时的回退：旋转容器填满屏幕 */
+#ios-player.fs-landscape-rotate:fullscreen,
+.ios-player.fs-landscape-rotate:fullscreen{
+  position:fixed;
+  left:50%;
+  top:50%;
+  width:100vh;
+  height:100vw;
+  transform:translate(-50%, -50%) rotate(90deg);
+  transform-origin:center;
+}
+/* WebKit 前缀版本 */
+#ios-player.fs-landscape-rotate:-webkit-full-screen,
+.ios-player.fs-landscape-rotate:-webkit-full-screen{
+  position:fixed;
+  left:50%;
+  top:50%;
+  width:100vh;
+  height:100vw;
+  transform:translate(-50%, -50%) rotate(90deg);
+  transform-origin:center;
+}
+
+.controls-bar{
+  position:absolute; left:12px; right:12px; bottom:12px;
+  display:grid; grid-template-columns:auto auto 1fr auto auto auto auto; align-items:center; gap:12px;
+  padding:10px 12px; border-radius:14px;
+  background: var(--control-bg);
+  backdrop-filter: saturate(180%) blur(14px);
+  color:#fff;
+  transition:opacity .25s ease;
+}
+.controls-bar.hide{opacity:0; pointer-events:none}
+
+.control.circle{width:36px; height:36px; border:none; outline:none; border-radius:18px; display:grid; place-items:center; color:#fff; background:rgba(255,255,255,0.08); cursor:pointer; transition:background .2s ease, transform .08s ease}
+.control.circle:hover{background:rgba(255,255,255,0.14)}
+.control.circle:active{transform:scale(0.96)}
+.control.circle .icon{width:22px; height:22px; object-fit:contain; pointer-events:none}
+
+.text{font-size:14px; color:#fdfdfd; opacity:.88}
+
+.progress{position:relative; height:18px; display:flex; align-items:center; cursor:pointer; user-select:none; touch-action:none}
+.progress-track,.progress-fill,.progress-buffer{position:absolute; left:0; height:4px; border-radius:999px}
+.progress-track{right:0; background:rgba(255,255,255,0.18)}
+.progress-buffer{width:0; background:rgba(255,255,255,0.28)}
+.progress-fill{width:0; background:linear-gradient(90deg, #ffffff, #e9e9ea); box-shadow:0 0 12px rgba(255,255,255,0.22)}
+.progress-thumb{position:absolute; top:50%; left:0; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.35); transform:translate(-7px, -50%)}
+
+/* 拖动状态下的视觉反馈：加粗轨道、稍微放大滑块、抓手光标 */
+.progress.dragging{cursor:grabbing}
+.progress.dragging .progress-track,
+.progress.dragging .progress-fill,
+.progress.dragging .progress-buffer{height:6px}
+.progress.dragging .progress-thumb{transform:translate(-7px, -50%) scale(1.06)}
+/* 移动端：增大触控热区与可视尺寸，提升拖动手感 */
+@media (max-width: 740px){
+  .progress{height:24px}
+  .progress-track,.progress-fill,.progress-buffer{height:6px}
+  .progress.dragging .progress-track,
+  .progress.dragging .progress-fill,
+  .progress.dragging .progress-buffer{height:8px}
+  .progress-thumb{width:18px; height:18px; transform:translate(-9px, -50%)}
+  .progress.dragging .progress-thumb{transform:translate(-9px, -50%) scale(1.08)}
+
+  .volume-slider{height:24px}
+  .volume-track,.volume-fill{height:6px}
+  .volume-thumb{width:18px; height:18px; transform:translate(-9px, -50%)}
+}
+
+/* 进度条拖动时间预览提示（仅在拖动时显示） */
+.progress .scrub-hint{
+  position:absolute;
+  left:calc(var(--x, 0) * 1px);
+  top:-34px;
+  padding:6px 8px;
+  border-radius:10px;
+  background: var(--control-bg);
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow:0 6px 16px rgba(0,0,0,0.35);
+  transform:translateX(-50%) translateY(6px);
+  transition:opacity .16s ease, transform .16s ease;
+  pointer-events:none;
+  opacity:0;
+}
+.progress .scrub-hint.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+.volume{display:flex; align-items:center; gap:10px}
+.volume-slider{position:relative; width:120px; height:18px; display:flex; align-items:center; cursor:pointer; user-select:none; touch-action:none}
+.volume-track,.volume-fill{position:absolute; left:0; height:4px; border-radius:999px}
+.volume-track{right:0; background:rgba(255,255,255,0.18)}
+.volume-fill{width:60%; background:linear-gradient(90deg, #ffffff, #e9e9ea)}
+.volume-thumb{position:absolute; top:50%; left:60%; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,0.35); transform:translate(-7px, -50%)}
+
+/* 性能优化：提示浏览器这些属性会频繁变化 */
+.progress-fill, .progress-thumb, .volume-fill, .volume-thumb{will-change: width, left}
+
+.source{width:min(92vw, 1080px); margin-top:18px; display:flex; align-items:center; gap:12px}
+.source .text{color:var(--muted)}
+.source-link img{height:60px; border-radius:10px; display:block}
+/* 与来源链接平齐的本地选择UI */
+.file-picker{display:flex; align-items:center; gap:10px; margin-left:auto}
+.file-name{font-size:13px; color:#eaeaea; opacity:.92}
+.btn{display:inline-flex; align-items:center; gap:8px; border:none; outline:none; cursor:pointer;}
+.btn.glass{padding:8px 12px; border-radius:12px; background:var(--control-bg); color:#fff; backdrop-filter:saturate(180%) blur(14px); transition:transform .06s ease, background .2s ease}
+.btn.glass:hover{background:rgba(255,255,255,0.16)}
+.btn.glass:active{transform:scale(0.98)}
+.btn.glass.danger{background:rgba(255,80,80,0.22)}
+.btn.glass.danger:hover{background:rgba(255,80,80,0.32)}
+
+@media (max-width: 740px){
+  .controls-bar{grid-template-columns:auto 1fr auto auto auto; gap:10px}
+  #timeCurrent{display:none}
+  .volume{display:none}
+}
+
+/* 全屏右下角音量提示 
+   位置调节说明：
+   - 增大 `right` 值向左移动（离右侧更远）
+   - 增大 `bottom` 值向上移动（离底部更远）
+   淡出时长在 script.js 的 showVolumeOverlay() 中的 1200ms 可调 */
+.volume-overlay{
+  position:absolute;
+  right:145px;
+  bottom:75px; /* 提示悬浮在控制栏上方以避免遮挡 */
+  padding:8px 12px;
+  border-radius:12px;
+  background: var(--control-bg);
+  color:#fff;
+  font-size:14px;
+  font-weight:600;
+  backdrop-filter: saturate(180%) blur(14px);
+  box-shadow:0 8px 20px rgba(0,0,0,0.35);
+  z-index: 50; /* 叠放在控制栏之上 */
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .18s ease, transform .18s ease;
+  pointer-events:none;
+}
+.volume-overlay.show{opacity:1; transform:translateY(0)}
+
+@media (max-width: 740px){
+  .file-picker{flex-wrap:wrap}
+  .file-name{width:100%}
+}
+
+/* 竖屏移动端适配：来源与本地选择上下排列，播放器更贴近满宽 */
+@media (max-width: 740px) and (orientation: portrait){
+  .page{padding: 10px}
+  .player-wrap{width: 100%}
+  .source{width: 100%; flex-direction: column; align-items: flex-start; gap: 12px}
+  .file-picker{margin-left: 0}
+}

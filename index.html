@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>C视频播放器示例</title>
+  <link rel="shortcut icon" href="https://img.icons8.com/?size=100&id=98Ew0UGFsfPX&format=png&color=000000" type="image/x-icon">
+  <link rel="preconnect" href="https://imgtu.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="player-wrap">
+      <div class="ios-player" id="ios-player">
+        <video id="video" playsinline preload="metadata" src="https://imgtu.com/uploads/hjkmmk1d/P1160299_2.mp4"></video>
+        <div class="controls-bar" id="controls">
+          <button class="control circle" id="btnPlay" aria-label="播放/暂停">
+            <img class="icon" id="iconPlay" src="svg/Play.svg" alt="播放" />
+          </button>
+          <div class="time text" id="timeCurrent">00:00</div>
+          <div class="progress" id="progress">
+            <div class="progress-track"></div>
+            <div class="progress-buffer"></div>
+            <div class="progress-fill"></div>
+            <div class="progress-thumb"></div>
+          </div>
+          <div class="time text" id="timeTotal">00:00</div>
+          <button class="control circle" id="btnPip" aria-label="画中画">
+            <img class="icon" id="iconPip" src="svg/window restore.svg" alt="画中画" />
+          </button>
+          <div class="volume">
+            <button class="control circle" id="btnMute" aria-label="静音">
+              <img class="icon" id="iconMute" src="svg/volume high.svg" alt="音量" />
+            </button>
+            <div class="volume-slider" id="volumeSlider">
+              <div class="volume-track"></div>
+              <div class="volume-fill"></div>
+              <div class="volume-thumb"></div>
+            </div>
+          </div>
+          <button class="control circle" id="btnFullscreen" aria-label="全屏/退出全屏">
+            <img class="icon" id="iconFullscreen" src="svg/Screen Full.svg" alt="全屏" />
+          </button>
+        </div>
+        <div class="volume-overlay" id="volumeOverlay" aria-live="polite" role="status"></div>
+      </div>
+    </section>
+    <section class="source">
+      <div class="text">示例视频来源链接：</div>
+      <a class="source-link" href="https://imgtu.com/zh/upload/hjkmmk1d/p1160299_2" target="_blank" rel="noopener">
+        <img src="https://imgtu.com/uploads/hjkmmk1d/r-p1160299_2.webp" alt="P1160299_2.mp4" />
+      </a>
+      <div class="file-picker" id="filePicker">
+        <button class="btn glass" id="btnChoose" type="button">选取本地示例视频</button>
+        <span class="file-name" id="fileName">未选择</span>
+        <button class="btn glass danger" id="btnClear" type="button" hidden>清除本地示例视频</button>
+        <input type="file" id="fileInput" accept="video/*" hidden />
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+<style>
+</style>
+</html>
